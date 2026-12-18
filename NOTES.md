@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | | ETU4771 |mioraxxx |
+| Étudiant B | | ETU4908 |Sitraka1326 |
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/mioraxxx/cantine-s3--rajaona---razafindrazaka-.git
 
 ---
 

@@ -1,0 +1,29 @@
+# Journal de travail : ETU49098
+
+> Copiez ce fichier dans `journal/` sous le nom `journal-ETU<numéro>.md` (avec votre numéro d'étudiant), puis remplissez-le au fil du travail.
+
+- **Nom et prénom** : RAZAFINDRAZAKA Sitraka Ramasitera
+- **Numéro d'étudiant** : ETU4908
+- **Rôle dans le binôme** : B
+- **Dépôt** : https://github.com/mioraxxx/cantine-s3--rajaona---razafindrazaka-.git
+- **Binôme** : RAJAONA Miorasoa Malala (ETU4908)
+
+## Journal des tâches
+
+Une ligne par tâche (ou par correction importante).
+
+| Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
+|---|---|---|---|---|
+|2026-12-18 13:49 |Clone du dépôt, `composer install`, `php bin/init-db.php`, page affichée |4fe2307 |Page d'accueil affichée |Lecture du premier commit « Projet de départ » en ligne avec Miora |
+| 2026-12-18 | T3 : délai R3 et disponibilité R4 (`src/Disponibilite.php` + branchement `POST /reserver`) | 22fcd32 | N1-15 à N1-24 (à revalider après fusion T1/T2) | En attente de relecture par A (Miora) |
+
+## Difficultés rencontrées
+| | | | | |
+
+## Difficultés rencontrées
+
+(Un problème, la cause trouvée, la solution.)
+
+## Apprentissages
+
+(Deux ou trois phrases : une notion maintenant comprise, une erreur à ne plus faire.)
