@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -42,11 +43,19 @@ Flight::route('POST /reserver', function () {
     ];
     $dateJour = $donnees['date_jour'] ?? '2026-03-02';
 
-    // 2. Contrôles R1 à R4 : à ajouter ici plus tard (T2 puis T3).
-    //    Un refus fera : afficher('R1 : ...', 'erreur', $saisie, $dateJour); return;
+    // 2. Contrôles, dans l'ordre : R1, puis R2 (R3 et R4 seront ajoutés par B)
+    $pdo = Database::connexion();
+
+    $erreur = Validation::verifierR1($saisie, $pdo);
+    if ($erreur === null) {
+        $erreur = Validation::verifierR2($saisie);
+    }
+    if ($erreur !== null) {
+        afficher($erreur, 'erreur', $saisie, $dateJour);
+        return;   // on s'arrête ici : rien n'est enregistré
+    }
 
     // 3. Enregistrement (montant = 0 pour l'instant)
-    $pdo = Database::connexion();
     $stmt = $pdo->prepare(
         'INSERT INTO reservations
             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
