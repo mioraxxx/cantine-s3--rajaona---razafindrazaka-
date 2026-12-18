@@ -16,8 +16,8 @@ Une ligne par tâche (ou par correction importante).
 |---|---|---|---|---|
 |2026-12-18 14:30 | Clonage du projet dans mon pc| 4fe2307 | ouverture de la page | Sitraka voit la liste des reservations |
 |2026-12-18 15:05 | T1 | 3473d8f | Enregistrement dans la base | Sitraka a pu tester le bouton reserver, et ca marche |
-|2026-12-18 15:15 | T2 | 855c6bf | N1-01 a N1-14 | Sitraka voit les erreurs qui s'affichent lors des non respect des regles |
-|2026-12-18 15:26 | T4 |  | | |
+|2026-12-18 15:15 | T2 | 855c6bf |  N1-01 a N1-14 | Sitraka voit les erreurs qui s'affichent lors des non respect des regles |
+|2026-12-18 15:26 | T4 | 29502c3 | N1-15 a N1-17 | Sitraka voit les erreurs que j'ai traites |
 |2026-12-18 | | | | |
 |2026-12-18 | | | | |
 |2026-12-18 | | | | |
