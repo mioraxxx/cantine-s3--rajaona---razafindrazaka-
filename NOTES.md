@@ -4,8 +4,8 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU4771 |mioraxxx |
-| Étudiant B | | ETU4908 |Sitraka1326 |
+| Étudiant A | Rajaona Miorasoa Malala | ETU4771 | mioraxxx |
+| Étudiant B | Razafindrazaka Ramasitera Sitraka | ETU4908 | Sitraka1326 |
 
 Adresse du dépôt public : https://github.com/mioraxxx/cantine-s3--rajaona---razafindrazaka-.git
 
@@ -88,9 +88,11 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les contrôles du navigateur ne suffisent pas, parce qu'ils se trouvent chez l'utilisateur et qu'on ne maîtrise pas ce qu'il envoie. Quelqu'un peut les contourner en modifiant la page avec l'outil développeur, en envoyant sa demande avec `curl`, ou en utilisant un vieux navigateur qui ne les gère pas. Le serveur reçoit alors n'importe quoi, comme « abc » ou « 2026-02-30 ». Et ici, les champs sont en texte libre justement pour qu'on puisse tester ces valeurs. Le seul endroit où on peut être sûr que la règle s'applique, c'est le code PHP, côté serveur. Les contrôles du navigateur servent au confort de l'utilisateur, pas à la sécurité.
+
+2. Dans notre code, la règle est appliquée dans la requête SQL de R4 (écrite par Sitraka dans T3) : on ne additionne que les réservations avec `statut = 'confirmee'`. Les annulées sont donc exclues dès le départ, sans traitement à part.Si on l'oubliait, Mme Hanta verrait des jours « complets » alors que des clients ont annulé : elle refuserait des réservations à tort, alors que la cuisine a de la place. Par exemple, le 2026-03-10, la réservation annulée de 40 couverts continuerait de bloquer des places.
+
+3. Un ordre fixe garantit que, pour une même saisie, on obtient toujours le même message, et qu'on ne contrôle pas des données déjà fausses. Par exemple, R3 et R4 calculent avec les dates : si on les testait avant que R2 ait vérifié que ces dates existent, le code pourrait planter ou donner un résultat absurde. Donc on valide d'abord le format des données (R1, R2), puis les règles qui s'appuient dessus (R3, R4). Exemple de saisie qui viole deux règles : un client avec le nom vide, et une date de fin avant la date de début. Le nom vide viole R1, les dates violent R2. C'est R1 qui s'affiche, parce qu'on s'arrête au premier refus. L'utilisateur corrige son nom, puis découvre le problème de dates à l'envoi suivant.
 
 ### Niveau 2
 
