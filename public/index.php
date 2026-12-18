@@ -3,11 +3,14 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../src/Validation.php';
 require_once __DIR__ . '/../src/Disponibilite.php';
+require_once __DIR__ . '/../src/Tarification.php';
 
 use App\Database;
-use App\Disponibilite;
 use App\Validation;
+use App\Disponibilite;
+use App\Tarification;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -31,7 +34,7 @@ Flight::route('GET /', function () {
     afficher(null, 'succes', [], '2026-03-02');
 });
 
-// T1 : enregistrement d'une réservation.
+// Route de réservation : R1 -> R2 -> R3 -> R4 -> (B1) -> calcul R5/R6/R7 -> INSERT.
 Flight::route('POST /reserver', function () {
     $donnees = Flight::request()->data->getData();
 
@@ -48,21 +51,27 @@ Flight::route('POST /reserver', function () {
     $dateFin = trim($saisie['date_fin']);
     $couvertsRaw = trim($saisie['couverts']);
 
-    // 2. Contrôles R1 et R2 : à ajouter par A (T2).
+    $pdo = Database::connexion();
 
-    // R3 : délai minimum de 2 jours après la date du jour
+    // 2. R1 puis R2
+    $erreur = Validation::verifierR1($saisie, $pdo);
+    if ($erreur === null) {
+        $erreur = Validation::verifierR2($saisie);
+    }
+    if ($erreur !== null) {
+        afficher($erreur, 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    // 3. R3 : délai minimum de 2 jours après la date du jour
     $erreur = Disponibilite::verifierDelai($dateJour, $dateDebut);
     if ($erreur !== null) {
         afficher($erreur, 'erreur', $saisie, $dateJour);
         return;
     }
 
-    // R4 : disponibilité quotidienne (<= 120 couverts, hors réservations annulées)
-    $pdo = Database::connexion();
-    $couverts = filter_var($couvertsRaw, FILTER_VALIDATE_INT) !== false
-        ? (int) $couvertsRaw
-        : (int) $couvertsRaw; // provisoire tant que R1 de A n'est pas branchée
-
+    // 4. R4 : disponibilité quotidienne (<= 120 couverts, hors réservations annulées)
+    $couverts = (int) $couvertsRaw;
     $erreur = Disponibilite::verifierDisponibilite($pdo, $dateDebut, $dateFin, $couverts);
     if ($erreur !== null) {
         afficher($erreur, 'erreur', $saisie, $dateJour);
@@ -71,38 +80,40 @@ Flight::route('POST /reserver', function () {
 
     // Emplacement réservé pour le bonus B1 (après R4, avant l'enregistrement).
 
-    // 3. Enregistrement (montant = 0 pour l'instant ; remplacé en T5 par Tarification)
-    // 2. Contrôles, dans l'ordre : R1, puis R2 (R3 et R4 seront ajoutés par B)
-    $pdo = Database::connexion();
+    // 5. Calcul du montant (R5, R6, R7) en division entière
+    $stmtMenu = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
+    $stmtMenu->execute([':code' => $saisie['menu']]);
+    $prixUnitaire = (int) $stmtMenu->fetchColumn();
 
-    $erreur = Validation::verifierR1($saisie, $pdo);
-    if ($erreur === null) {
-        $erreur = Validation::verifierR2($saisie);
-    }
-    if ($erreur !== null) {
-        afficher($erreur, 'erreur', $saisie, $dateJour);
-        return;   // on s'arrête ici : rien n'est enregistré
-    }
+    $montant = Tarification::calculerMontant(
+        $prixUnitaire,
+        $couverts,
+        $dateJour,
+        $dateDebut,
+        $dateFin
+    );
 
-    // 3. Enregistrement (montant = 0 pour l'instant)
+    // 6. Enregistrement
     $stmt = $pdo->prepare(
         'INSERT INTO reservations
             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
          VALUES
-            (:client, :menu, :couverts, :date_debut, :date_fin, 0, :statut, :date_reservation)'
+            (:client, :menu, :couverts, :date_debut, :date_fin, :montant, :statut, :date_reservation)'
     );
     $stmt->execute([
         ':client' => trim($saisie['client']),
         ':menu' => $saisie['menu'],
-        ':couverts' => (int) $saisie['couverts'],
+        ':couverts' => $couverts,
         ':date_debut' => $dateDebut,
         ':date_fin' => $dateFin,
+        ':montant' => $montant,
         ':statut' => 'confirmee',
         ':date_reservation' => $dateJour,
     ]);
 
-    // 4. Réafficher la page avec un message de succès
-    afficher('Réservation enregistrée.', 'succes', [], $dateJour);
+    // 7. Réafficher la page avec le montant dans le message de succès
+    $montantFormate = number_format($montant, 0, '', ' ') . ' Ar';
+    afficher("Réservation enregistrée — montant : {$montantFormate}.", 'succes', [], $dateJour);
 });
 
 Flight::start();
