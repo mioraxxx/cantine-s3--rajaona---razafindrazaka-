@@ -20,7 +20,7 @@ Une ligne par tâche (ou par correction importante).
 |2026-12-18 15:26 | T4 : Jeux d'essai du niveau 1. Réponses aux questions. | 29502c3 | N1-15 a N1-17 | Sitraka voit les erreurs que j'ai traites |
 |2026-12-18 15:59 | T6 : Route `POST /annuler/@id` et règle R8 | 24e0b27 | N2-10 | Sitraka a teste sur la reservation n01 |
 |2026-12-18 | T7 : Jeux d'essai du niveau 2 | 0d1ebae | N2-10, N2-19 | Sitraka a rejoue N2-10 a N2-19 : ok  |
-|2026-12-18 | | | | |
+|2026-12-18 | B1 : Pas de chevauchement pour un même client |  | | |
 |2026-12-18 | | | | |
 |2026-12-18 | | | | |
 |2026-12-18 | | | | |

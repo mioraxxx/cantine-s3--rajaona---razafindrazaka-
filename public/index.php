@@ -12,6 +12,7 @@ use App\Validation;
 use App\Disponibilite;
 use App\Tarification;
 use App\Annulation;
+use App\Chevauchement;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -79,7 +80,13 @@ Flight::route('POST /reserver', function () {
         return;
     }
 
-    // Emplacement réservé pour le bonus B1 (après R4, avant l'enregistrement).
+        // B1 : pas de chevauchement pour un même client (après R4)
+    $erreur = Chevauchement::verifierB1($saisie, $pdo);
+    if ($erreur !== null) {
+        afficher($erreur, 'erreur', $saisie, $dateJour);
+        return;
+    }
+
 
     // 5. Calcul du montant (R5, R6, R7) en division entière
     $stmtMenu = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
