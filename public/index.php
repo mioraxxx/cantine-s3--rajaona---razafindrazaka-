@@ -7,6 +7,7 @@ require_once __DIR__ . '/../src/Disponibilite.php';
 
 use App\Database;
 use App\Disponibilite;
+use App\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -71,6 +72,19 @@ Flight::route('POST /reserver', function () {
     // Emplacement réservé pour le bonus B1 (après R4, avant l'enregistrement).
 
     // 3. Enregistrement (montant = 0 pour l'instant ; remplacé en T5 par Tarification)
+    // 2. Contrôles, dans l'ordre : R1, puis R2 (R3 et R4 seront ajoutés par B)
+    $pdo = Database::connexion();
+
+    $erreur = Validation::verifierR1($saisie, $pdo);
+    if ($erreur === null) {
+        $erreur = Validation::verifierR2($saisie);
+    }
+    if ($erreur !== null) {
+        afficher($erreur, 'erreur', $saisie, $dateJour);
+        return;   // on s'arrête ici : rien n'est enregistré
+    }
+
+    // 3. Enregistrement (montant = 0 pour l'instant)
     $stmt = $pdo->prepare(
         'INSERT INTO reservations
             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
