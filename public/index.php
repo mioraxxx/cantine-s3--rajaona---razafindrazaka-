@@ -8,6 +8,7 @@ require_once __DIR__ . '/../src/Disponibilite.php';
 use App\Database;
 use App\Disponibilite;
 use App\Validation;
+use App\Annulation;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -103,6 +104,16 @@ Flight::route('POST /reserver', function () {
 
     // 4. Réafficher la page avec un message de succès
     afficher('Réservation enregistrée.', 'succes', [], $dateJour);
+});
+
+// T6 : annulation d'une réservation (R8).
+Flight::route('POST /annuler/@id', function (string $id) {
+    $donnees = Flight::request()->data->getData();
+    $dateJour = $donnees['date_jour'] ?? '2026-03-02';
+
+    $resultat = Annulation::annuler(Database::connexion(), $id, $dateJour);
+
+    afficher($resultat['message'], $resultat['type'], [], $dateJour);
 });
 
 Flight::start();
