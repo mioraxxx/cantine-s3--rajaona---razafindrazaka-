@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../src/Disponibilite.php';
 
 use App\Database;
+use App\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -34,19 +36,41 @@ Flight::route('POST /reserver', function () {
 
     // 1. Lire les champs du formulaire ('' si le champ est absent)
     $saisie = [
-        'client' => $donnees['client'] ?? '',
-        'menu' => $donnees['menu'] ?? '',
-        'couverts' => $donnees['couverts'] ?? '',
-        'date_debut' => $donnees['date_debut'] ?? '',
-        'date_fin' => $donnees['date_fin'] ?? '',
+        'client' => (string) ($donnees['client'] ?? ''),
+        'menu' => (string) ($donnees['menu'] ?? ''),
+        'couverts' => (string) ($donnees['couverts'] ?? ''),
+        'date_debut' => (string) ($donnees['date_debut'] ?? ''),
+        'date_fin' => (string) ($donnees['date_fin'] ?? ''),
     ];
-    $dateJour = $donnees['date_jour'] ?? '2026-03-02';
+    $dateJour = trim((string) ($donnees['date_jour'] ?? '2026-03-02'));
+    $dateDebut = trim($saisie['date_debut']);
+    $dateFin = trim($saisie['date_fin']);
+    $couvertsRaw = trim($saisie['couverts']);
 
-    // 2. Contrôles R1 à R4 : à ajouter ici plus tard (T2 puis T3).
-    //    Un refus fera : afficher('R1 : ...', 'erreur', $saisie, $dateJour); return;
+    // 2. Contrôles R1 et R2 : à ajouter par A (T2).
 
-    // 3. Enregistrement (montant = 0 pour l'instant)
+    // R3 : délai minimum de 2 jours après la date du jour
+    $erreur = Disponibilite::verifierDelai($dateJour, $dateDebut);
+    if ($erreur !== null) {
+        afficher($erreur, 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    // R4 : disponibilité quotidienne (<= 120 couverts, hors réservations annulées)
     $pdo = Database::connexion();
+    $couverts = filter_var($couvertsRaw, FILTER_VALIDATE_INT) !== false
+        ? (int) $couvertsRaw
+        : (int) $couvertsRaw; // provisoire tant que R1 de A n'est pas branchée
+
+    $erreur = Disponibilite::verifierDisponibilite($pdo, $dateDebut, $dateFin, $couverts);
+    if ($erreur !== null) {
+        afficher($erreur, 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    // Emplacement réservé pour le bonus B1 (après R4, avant l'enregistrement).
+
+    // 3. Enregistrement (montant = 0 pour l'instant ; remplacé en T5 par Tarification)
     $stmt = $pdo->prepare(
         'INSERT INTO reservations
             (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
@@ -57,8 +81,8 @@ Flight::route('POST /reserver', function () {
         ':client' => trim($saisie['client']),
         ':menu' => $saisie['menu'],
         ':couverts' => (int) $saisie['couverts'],
-        ':date_debut' => $saisie['date_debut'],
-        ':date_fin' => $saisie['date_fin'],
+        ':date_debut' => $dateDebut,
+        ':date_fin' => $dateFin,
         ':statut' => 'confirmee',
         ':date_reservation' => $dateJour,
     ]);
