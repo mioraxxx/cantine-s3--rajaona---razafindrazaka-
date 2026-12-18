@@ -267,7 +267,7 @@ Pour annuler une réservation, on indique son numéro et la date du jour. L'éca
 Chaque numéro de réservation ne peut être annulé qu'une fois : relancez `php bin/init-db.php` pour rejouer un cas. Le cas N2-14 utilise une autre date du jour, indiquée dans l'entrée.
 
 | N° | Cas | Entrée | Résultat attendu |
-|---|---|---|---|
+|---|---|---|---| 
 | N2-10 | R8 · 8 jours avant le début | annuler la réservation n° 1 ; date du jour « 2026-03-02 » | Accepté — remboursement 648 000 Ar (100 %) |
 | N2-11 | R8 · Limite : 7 jours avant le début | annuler la réservation n° 6 ; date du jour « 2026-03-02 » | Accepté — remboursement 120 000 Ar (100 %) |
 | N2-12 | R8 · 6 jours avant le début | annuler la réservation n° 7 ; date du jour « 2026-03-02 » | Accepté — remboursement 30 000 Ar (50 %) |

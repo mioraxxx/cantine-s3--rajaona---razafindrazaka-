@@ -14,7 +14,7 @@ Une ligne par demande.
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
 | 1 |2026-12-18 | Gemini et ChatGpt| Code de `src/Disponibilite.php` (R3/R4) et intégration dans `public/index.php` | Modifiée (à adapter après `git pull` / fusion avec T1-T2 de A) | Tests manuels N1-15 à N1-24 + vérification `statut = 'confirmee'` | 4f9d54b |
-| 2 | | | | | | |
+| 2 | 2026-12-18 | Gemini | Implémentation T5 (`src/Tarification.php` en division entière + intégration) | Modifiée (correction de l'ordre R1→R4 et du `require_once` de `Validation`) | Relecture du code + exécution des jeux d'essai N2-01 à N2-09 | e35e577  |
 
 ## Bilan personnel
 

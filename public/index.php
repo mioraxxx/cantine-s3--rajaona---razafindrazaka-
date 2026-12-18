@@ -11,6 +11,7 @@ use App\Database;
 use App\Validation;
 use App\Disponibilite;
 use App\Tarification;
+use App\Annulation;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -114,6 +115,16 @@ Flight::route('POST /reserver', function () {
     // 7. Réafficher la page avec le montant dans le message de succès
     $montantFormate = number_format($montant, 0, '', ' ') . ' Ar';
     afficher("Réservation enregistrée — montant : {$montantFormate}.", 'succes', [], $dateJour);
+});
+
+// T6 : annulation d'une réservation (R8).
+Flight::route('POST /annuler/@id', function (string $id) {
+    $donnees = Flight::request()->data->getData();
+    $dateJour = $donnees['date_jour'] ?? '2026-03-02';
+
+    $resultat = Annulation::annuler(Database::connexion(), $id, $dateJour);
+
+    afficher($resultat['message'], $resultat['type'], [], $dateJour);
 });
 
 Flight::start();
