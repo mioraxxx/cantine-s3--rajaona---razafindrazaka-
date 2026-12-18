@@ -96,6 +96,8 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 2
 
-1. 
-2. 
-3. 
+1. Les nombres à virgule sont stockés en binaire et la plupart ne tombent pas juste : 0,1 ou 0,2 sont des valeurs approchées. En PHP, `0.1 + 0.2 == 0.3` donne `false`, parce que la somme vaut en réalité 0,30000000000000004. Sur de l'argent, ces petits écarts feraient des montants faux ou des comparaisons ratées. Avec des entiers en Ariary, les calculs sont exacts, et `intdiv` donne une division entière sans virgule.
+
+2. Si on supprimait la ligne, on perdrait l'historique : on ne saurait plus qu'une réservation a existé ni à quel client elle était. On perdrait aussi les informations de l'annulation, comme la date d'annulation et le montant remboursé, et le montant d'origine. Avec le statut « annulée », la ligne reste, Mme Hanta peut vérifier un remboursement, et les places sont libérées pour R4.
+
+3. Avec l'horloge du serveur, le résultat changerait chaque jour : un cas qui passe aujourd'hui échouerait demain, car les écarts de R3, R5 et R8 dépendraient de la date réelle. Avec la date en paramètre, les tests sont d'abord reproductibles : tous les jeux d'essai utilisent le 2026-03-02 et donnent toujours le même résultat. Ensuite, on peut tester n'importe quelle situation (une annulation à 5 jours, ou une réservation déjà commencée) en changeant simplement la date du formulaire, sans attendre ni modifier l'ordinateur.
